@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AI MULTI STUDIO VAL</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">✦</div><div><strong>AI MULTI STUDIO VAL</strong><small>Твоя персональна AI-студія мультфільмів</small></div></div>
+  <div class="top-actions"><span id="saveStatus" class="save-status">● Локально готово</span><button id="backupBtn" class="button subtle">Резервна копія</button></div>
+</header>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="nav-label">СТУДІЯ</div>
+    <button class="nav-item active" data-view="home">⌂ <span>Головна</span></button>
+    <button class="nav-item" data-view="projects">▤ <span>Мої мультфільми</span></button>
+    <button class="nav-item" data-view="characters">♟ <span>Персонажі</span></button>
+    <button class="nav-item" data-view="library">▧ <span>Бібліотека</span></button>
+    <div class="nav-label second">ІНСТРУМЕНТИ</div>
+    <button class="nav-item" data-view="scenes">▣ <span>Сцени та сценарій</span></button>
+    <button class="nav-item" data-view="audio">♫ <span>Голоси й озвучення</span></button>
+    <button class="nav-item" data-view="settings">⚙ <span>Налаштування</span></button>
+    <div class="sidebar-foot"><span class="online-dot"></span> Автозбереження увімкнено</div>
+  </aside>
+  <main id="main" class="main">
+    <section class="welcome">
+      <div><p class="eyebrow">ТВОРЧА МАЙСТЕРНЯ</p><h1>Створюй власні<br><span>магічні світи.</span></h1>
+      <p class="lead">Почни з ідеї — збережи сценарій, персонажів і сцени в одному проєкті.</p>
+      <button id="newProject" class="button primary">＋ Створити мультфільм</button></div>
+      <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="spark">✦</div><div class="dragon">🐉</div><div class="hero-caption">ТВОРИ • АНІМУЙ • ОЖИВЛЯЙ</div></div>
+    </section>
+    <section class="stats">
+      <div class="stat-card"><span>Мої проєкти</span><strong id="projectCount">0</strong><small>Збережено на цьому пристрої</small></div>
+      <div class="stat-card"><span>Персонажі</span><strong>Філ</strong><small>Головний герой студії</small></div>
+      <div class="stat-card"><span>Резервні копії</span><strong id="backupCount">0</strong><small>Створюй копії регулярно</small></div>
+    </section>
+    <section class="section-head"><div><p class="eyebrow">ТВОЯ РОБОТА</p><h2>Останні проєкти</h2></div><button class="text-button" data-goto="projects">Усі проєкти →</button></section>
+    <div id="recentProjects" class="project-grid"><div class="empty-state">Тут з’являться твої мультфільми. Створи перший проєкт!</div></div>
+  </main>
+</div>
+<dialog id="projectDialog">
+  <form method="dialog" id="projectForm" class="dialog-card">
+    <button class="close" value="cancel" aria-label="Закрити">×</button>
+    <p class="eyebrow">НОВИЙ ПРОЄКТ</p><h2>Який мультфільм створимо?</h2>
+    <label>Назва мультфільму<input id="projectName" maxlength="80" placeholder="Наприклад, Філ і зоряний ліс" required></label>
+    <label>Коротка ідея<textarea id="projectIdea" rows="3" placeholder="Про що буде твоя історія?"></textarea></label>
+    <div class="dialog-actions"><button class="button subtle" value="cancel">Скасувати</button><button id="createProject" class="button primary" value="default">Створити проєкт</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body></html>
