@@ -82,12 +82,14 @@ public class MainActivity extends Activity {
             Button b = makeButton(name);
             b.setOnClickListener(v -> {
                 if (name.contains("Мої проєкти")) {
-                    showProjects();
-                } else {
-                    Toast.makeText(this,
-                        "Цей розділ буде додано наступним етапом.",
-                        Toast.LENGTH_SHORT).show();
-                }
+    showProjects();
+} else if (name.contains("Персонажі")) {
+    showCharacters();
+} else {
+    Toast.makeText(this,
+        "Цей розділ буде додано наступним етапом.",
+        Toast.LENGTH_SHORT).show();
+}
             });
             root.addView(b);
         }
