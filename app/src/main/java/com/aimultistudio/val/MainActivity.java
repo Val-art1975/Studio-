@@ -149,7 +149,11 @@ public class MainActivity extends Activity {
 
             TextView title = makeTitle("🎬 " + name,20);
             root.addView(title);
+Button phil = new Button(this);
+phil.setText("🐉 ПЕРЕГЛЯНУТИ 3D ФІЛА");
+root.addView(phil);
 
+phil.setOnClickListener(v -> showPhil3D());
             TextView description = new TextView(this);
             description.setText(story);
             description.setTextColor(Color.LTGRAY);
@@ -520,4 +524,23 @@ private void deleteCharacter(String id) {
         })
         .setNegativeButton("Ні", null)
         .show(); }
-}
+         private void showPhil3D() {
+    LinearLayout layout = new LinearLayout(this);
+    layout.setOrientation(LinearLayout.VERTICAL);
+    layout.setPadding(20, 30, 20, 20);
+    layout.setBackgroundColor(dark);
+
+    layout.addView(makeTitle("🐉 ФІЛ — МІЙ 3D ПЕРСОНАЖ", 24));
+
+    TextView info = new TextView(this);
+    info.setText("Модель Phil.glb підготовлена для перегляду.");
+    info.setTextColor(white);
+    info.setTextSize(18);
+    layout.addView(info);
+
+    Button back = makeButton("⬅ Назад до персонажів");
+    back.setOnClickListener(v -> showCharacters());
+    layout.addView(back);
+
+    setContentView(layout);
+} }
