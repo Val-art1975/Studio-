@@ -7,30 +7,21 @@
 <title>AI MULTI STUDIO VAL</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;padding:20px;
-  background:#14192d;color:white;
-  font-family:Arial,sans-serif;
-}
+body{margin:0;padding:20px;background:#14192d;color:white;font-family:Arial,sans-serif}
 .container{max-width:650px;margin:auto}
 h1{text-align:center;color:#62dcff;font-size:27px}
 h2{text-align:center}
-button{
-  width:100%;padding:16px;margin:9px 0;
-  border:0;border-radius:12px;
-  background:#2468a5;color:white;
-  font-size:17px;font-weight:bold;
-}
+button{width:100%;padding:16px;margin:9px 0;border:0;border-radius:12px;background:#2468a5;color:white;font-size:17px;font-weight:bold}
 button:active{background:#16436e}
-input,textarea{
-  width:100%;padding:14px;margin:10px 0;
-  border-radius:10px;border:1px solid #60718f;
-  background:#202a43;color:white;font-size:16px;
-}
+input,textarea{width:100%;padding:14px;margin:10px 0;border-radius:10px;border:1px solid #60718f;background:#202a43;color:white;font-size:16px}
 textarea{min-height:180px;resize:vertical}
 label{display:block;margin-top:18px}
-#editor{display:none}
+#editor,#projects{display:none}
 #message{text-align:center;color:#7dffae}
+.project{background:#202a43;padding:14px;margin:12px 0;border-radius:12px}
+.project h3{color:#62dcff}
+.small{font-size:13px;color:#b9c5dc}
+.delete{background:#9b3030}
 </style>
 </head>
 <body>
@@ -43,47 +34,119 @@ label{display:block;margin-top:18px}
 <button onclick="alert('Розділ персонажів буде додано.')">🐉 Персонажі</button>
 <button onclick="alert('Створення зображень буде додано.')">🎨 Створити зображення</button>
 <button onclick="alert('Озвучення буде додано.')">🎤 Озвучення</button>
-<button onclick="alert('Мої проєкти будуть додані.')">📚 Мої проєкти</button>
+<button onclick="showProjects()">📚 Мої проєкти</button>
 <button onclick="alert('Налаштування будуть додані.')">⚙️ Налаштування</button>
 </section>
 
 <section id="editor">
 <h2>🎬 НОВИЙ МУЛЬТФІЛЬМ</h2>
-
 <label>Назва мультфільму</label>
 <input id="movieName" placeholder="Наприклад: Пригоди Філа">
-
 <label>Сюжет мультфільму</label>
 <textarea id="movieStory" placeholder="Опиши свою історію..."></textarea>
-
-<button onclick="saveDraft()">💾 Зберегти чернетку</button>
+<button onclick="saveDraft()">💾 Зберегти проєкт</button>
+<button onclick="showProjects()">📚 Мої проєкти</button>
 <button onclick="goHome()">⬅ Назад до меню</button>
 <p id="message"></p>
+</section>
+
+<section id="projects">
+<h2>📚 МОЇ ПРОЄКТИ</h2>
+<div id="projectList"></div>
+<button onclick="openEditor()">➕ Створити мультфільм</button>
+<button onclick="goHome()">⬅ Назад до меню</button>
 </section>
 
 </div>
 
 <script>
-function openEditor(){
+let currentId=null;
+
+function getProjects(){
+  return JSON.parse(localStorage.getItem('movieProjects')||'[]');
+}
+function setProjects(projects){
+  localStorage.setItem('movieProjects',JSON.stringify(projects));
+}
+function openEditor(id=null){
+  currentId=id;
   document.getElementById('home').style.display='none';
+  document.getElementById('projects').style.display='none';
   document.getElementById('editor').style.display='block';
+  let projects=getProjects();
+  let project=projects.find(p=>p.id===id);
   document.getElementById('movieName').value=
-    localStorage.getItem('movieName')||'';
+    project?project.name:(localStorage.getItem('movieName')||'');
   document.getElementById('movieStory').value=
-    localStorage.getItem('movieStory')||'';
+    project?project.story:(localStorage.getItem('movieStory')||'');
+  document.getElementById('message').textContent='';
 }
 function saveDraft(){
-  localStorage.setItem('movieName',
-    document.getElementById('movieName').value);
-  localStorage.setItem('movieStory',
-    document.getElementById('movieStory').value);
-  document.getElementById('message').textContent=
-    '✅ Чернетку збережено!';
+  let name=document.getElementById('movieName').value.trim();
+  let story=document.getElementById('movieStory').value;
+  if(!name){alert('Введи назву мультфільму');return;}
+  let projects=getProjects();
+  if(currentId===null){
+    currentId=Date.now();
+    projects.push({id:currentId,name:name,story:story});
+  }else{
+    let p=projects.find(p=>p.id===currentId);
+    if(p){p.name=name;p.story=story;}
+    else projects.push({id:currentId,name:name,story:story});
+  }
+  setProjects(projects);
+  localStorage.setItem('movieName',name);
+  localStorage.setItem('movieStory',story);
+  document.getElementById('message').textContent='✅ Проєкт збережено!';
+}
+function showProjects(){
+  document.getElementById('home').style.display='none';
+  document.getElementById('editor').style.display='none';
+  document.getElementById('projects').style.display='block';
+  let projects=getProjects();
+  let oldName=localStorage.getItem('movieName');
+  let oldStory=localStorage.getItem('movieStory');
+  if(oldName&&!projects.some(p=>p.name===oldName&&p.story===oldStory)){
+    projects.push({id:Date.now(),name:oldName,story:oldStory||''});
+    setProjects(projects);
+  }
+  let list=document.getElementById('projectList');
+  list.innerHTML='';
+  projects=getProjects();
+  if(projects.length===0){
+    list.innerHTML='<p>Поки що проєктів немає.</p>';
+    return;
+  }
+  projects.forEach(p=>{
+    let item=document.createElement('div');
+    item.className='project';
+    let title=document.createElement('h3');
+    title.textContent=p.name;
+    let story=document.createElement('p');
+    story.className='small';
+    story.textContent=p.story;
+    let edit=document.createElement('button');
+    edit.textContent='✏️ Відкрити та редагувати';
+    edit.onclick=()=>openEditor(p.id);
+    let del=document.createElement('button');
+    del.textContent='🗑 Видалити';
+    del.className='delete';
+    del.onclick=()=>deleteProject(p.id);
+    item.append(title,story,edit,del);
+    list.appendChild(item);
+  });
+}
+function deleteProject(id){
+  if(!confirm('Видалити цей проєкт?'))return;
+  setProjects(getProjects().filter(p=>p.id!==id));
+  showProjects();
 }
 function goHome(){
   document.getElementById('editor').style.display='none';
+  document.getElementById('projects').style.display='none';
   document.getElementById('home').style.display='block';
 }
 </script>
 </body>
 </html>
+
