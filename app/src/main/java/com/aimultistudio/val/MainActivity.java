@@ -333,5 +333,189 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         showHome();
+   private android.content.SharedPreferences characterPrefs() {
+    return getSharedPreferences("studio_characters", MODE_PRIVATE);
+}
+
+private JSONArray getCharacters() {
+    try {
+        return new JSONArray(
+            characterPrefs().getString("characters", "[]")
+        );
+    } catch (Exception e) {
+        return new JSONArray();
     }
+}
+
+private void saveCharacters(JSONArray characters) {
+    characterPrefs().edit()
+        .putString("characters", characters.toString())
+        .apply();
+}
+
+private void showCharacters() {
+    root = new LinearLayout(this);
+    root.setOrientation(LinearLayout.VERTICAL);
+    root.setPadding(24, 24, 24, 24);
+    root.setBackgroundColor(dark);
+
+    TextView title = new TextView(this);
+    title.setText("МОЇ ПЕРСОНАЖІ");
+    title.setTextColor(white);
+    title.setTextSize(25);
+    root.addView(title);
+
+    Button add = new Button(this);
+    add.setText("+ Додати персонажа");
+    root.addView(add);
+
+    add.setOnClickListener(v -> showCharacterEditor(null));
+
+    JSONArray characters = getCharacters();
+
+    for (int i = 0; i < characters.length(); i++) {
+        JSONObject character = characters.optJSONObject(i);
+        if (character == null) continue;
+
+        String id = character.optString("id");
+        String name = character.optString("name", "Без імені");
+
+        Button item = new Button(this);
+        item.setText(name);
+        root.addView(item);
+
+        item.setOnClickListener(v -> showCharacterEditor(id));
+
+        Button delete = new Button(this);
+        delete.setText("Видалити " + name);
+        root.addView(delete);
+
+        delete.setOnClickListener(v -> deleteCharacter(id));
+    }
+
+    Button back = new Button(this);
+    back.setText("Назад");
+    root.addView(back);
+    back.setOnClickListener(v -> showHome());
+
+    setContentView(root);
+}
+
+private void showCharacterEditor(String id) {
+    JSONObject old = null;
+    JSONArray characters = getCharacters();
+
+    if (id != null) {
+        for (int i = 0; i < characters.length(); i++) {
+            JSONObject item = characters.optJSONObject(i);
+            if (item != null && id.equals(item.optString("id"))) {
+                old = item;
+                break;
+            }
+        }
+    }
+
+    LinearLayout layout = new LinearLayout(this);
+    layout.setOrientation(LinearLayout.VERTICAL);
+    layout.setPadding(24, 24, 24, 24);
+    layout.setBackgroundColor(dark);
+
+    TextView title = new TextView(this);
+    title.setText("ПЕРСОНАЖ");
+    title.setTextColor(white);
+    title.setTextSize(24);
+    layout.addView(title);
+
+    EditText name = new EditText(this);
+    name.setHint("Ім'я персонажа");
+    layout.addView(name);
+
+    EditText appearance = new EditText(this);
+    appearance.setHint("Зовнішність");
+    layout.addView(appearance);
+
+    EditText personality = new EditText(this);
+    personality.setHint("Характер");
+    layout.addView(personality);
+
+    EditText story = new EditText(this);
+    story.setHint("Історія персонажа");
+    layout.addView(story);
+
+    if (old != null) {
+        name.setText(old.optString("name"));
+        appearance.setText(old.optString("appearance"));
+        personality.setText(old.optString("personality"));
+        story.setText(old.optString("story"));
+    }
+
+    Button save = new Button(this);
+    save.setText("ЗБЕРЕГТИ");
+    layout.addView(save);
+
+    save.setOnClickListener(v -> {
+        try {
+            String characterId = id == null
+                ? UUID.randomUUID().toString() : id;
+
+            JSONObject character = new JSONObject();
+            character.put("id", characterId);
+            character.put("name", name.getText().toString());
+            character.put("appearance", appearance.getText().toString());
+            character.put("personality", personality.getText().toString());
+            character.put("story", story.getText().toString());
+
+            JSONArray updated = new JSONArray();
+            boolean found = false;
+
+            for (int i = 0; i < characters.length(); i++) {
+                JSONObject item = characters.optJSONObject(i);
+                if (item == null) continue;
+
+                if (characterId.equals(item.optString("id"))) {
+                    updated.put(character);
+                    found = true;
+                } else {
+                    updated.put(item);
+                }
+            }
+
+            if (!found) updated.put(character);
+
+            saveCharacters(updated);
+            Toast.makeText(this, "Персонажа збережено", Toast.LENGTH_SHORT).show();
+            showCharacters();
+
+        } catch (Exception e) {
+            Toast.makeText(this, "Помилка збереження", Toast.LENGTH_SHORT).show();
+        }
+    });
+
+    Button back = new Button(this);
+    back.setText("Назад");
+    layout.addView(back);
+    back.setOnClickListener(v -> showCharacters());
+
+    setContentView(layout);
+}
+
+private void deleteCharacter(String id) {
+    new AlertDialog.Builder(this)
+        .setTitle("Видалити персонажа?")
+        .setPositiveButton("Так", (dialog, which) -> {
+            JSONArray old = getCharacters();
+            JSONArray updated = new JSONArray();
+
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject item = old.optJSONObject(i);
+                if (item != null && !id.equals(item.optString("id"))) {
+                    updated.put(item);
+                }
+            }
+
+            saveCharacters(updated);
+            showCharacters();
+        })
+        .setNegativeButton("Ні", null)
+        .show(); }
 }
