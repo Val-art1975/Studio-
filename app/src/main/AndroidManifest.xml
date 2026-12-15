@@ -3,6 +3,9 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:label="AI MULTI STUDIO VAL"
         android:allowBackup="true">
+       <meta-data
+    android:name="org.example.phil"
+    android:value="assets/Phil.glb" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
