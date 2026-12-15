@@ -330,10 +330,12 @@ public class MainActivity extends Activity {
             .show();
     }
 
-    @Override
-    public void onBackPressed() {
-        showHome();
-   private android.content.SharedPreferences characterPrefs() {
+   @Override
+public void onBackPressed() {
+    showHome();
+}
+
+private android.content.SharedPreferences characterPrefs() {
     return getSharedPreferences("studio_characters", MODE_PRIVATE);
 }
 
