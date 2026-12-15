@@ -7,7 +7,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-     applicationId 'com.aimultistudio.val.studio2'
+     applicationId 'com.aimultistudio.val.studio3'
         minSdk 23
         targetSdk 35
         versionCode 1
