@@ -4,168 +4,240 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI MULTI STUDIO VAL — 3D Generator</title>
+<title>VAL 3D EDITOR PRO</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1020;color:#fff;
- font-family:Arial,sans-serif;
-}
-header{
- padding:20px;text-align:center;
- background:#151e38;border-bottom:1px solid #334568;
-}
-h1{color:#54e4e4;margin:5px}
-main{max-width:1100px;margin:auto;padding:20px}
-.panel{
- background:#151e38;padding:20px;
- border-radius:15px;margin-bottom:18px;
-}
-button{
- background:#19bfc5;color:#061522;
- border:0;border-radius:9px;
- padding:12px 18px;font-weight:bold;
- cursor:pointer;margin:5px;
-}
-button:hover{background:#69f5ed}
-input,textarea{
- width:100%;padding:13px;margin:8px 0;
- border-radius:8px;border:1px solid #496080;
- background:#0b142b;color:white;
-}
-#viewer{
- height:420px;background:#080d19;
- border-radius:12px;overflow:hidden;
-}
-#status{color:#69e7e7;margin-top:12px}
+body{margin:0;background:#0b1020;color:white;font-family:Arial}
+header{padding:15px;background:#172443;text-align:center}
+h1{margin:5px;color:#48e5e2}
+main{display:grid;grid-template-columns:260px 1fr;gap:12px;padding:12px}
+.panel{background:#172443;padding:15px;border-radius:12px}
+#viewer{height:70vh;min-height:400px;background:#080d19;border-radius:12px;overflow:hidden}
+button,select,input{width:100%;padding:11px;margin:5px 0;border:0;border-radius:7px}
+button{background:#20c8ca;color:#071421;font-weight:bold;cursor:pointer}
+button:hover{background:#70eeee}
+input[type=color]{height:45px;background:transparent}
+small{color:#9bb4ce}
+#status{color:#62e8e4}
+@media(max-width:700px){main{grid-template-columns:1fr}#viewer{height:55vh}}
 </style>
 </head>
 <body>
-
 <header>
 <h1>AI MULTI STUDIO VAL</h1>
-<p>3D GENERATOR STUDIO</p>
+<p>3D EDITOR PRO — OFFLINE WORKSPACE</p>
 </header>
 
 <main>
-<div class="panel">
-<h2>Створення 3D-персонажа</h2>
-<textarea id="description" rows="3"
-placeholder="Опиши свого персонажа... Наприклад: блакитний дракончик із золотими зірочками"></textarea>
+<section class="panel">
+<h3>Створення об'єктів</h3>
+<button onclick="addShape('box')">＋ Куб</button>
+<button onclick="addShape('sphere')">＋ Сфера</button>
+<button onclick="addShape('cylinder')">＋ Циліндр</button>
+<button onclick="addShape('cone')">＋ Конус</button>
 
-<button onclick="createPreview()">Створити 3D-перегляд</button>
-</div>
+<hr>
+<h3>Вибраний об'єкт</h3>
+<select id="objects" onchange="selectObject()">
+<option value="">Об'єкти</option>
+</select>
 
-<div class="panel">
-<h2>Завантаження картинки</h2>
-<input type="file" id="imageFile" accept="image/*">
-<div id="imagePreview"></div>
-</div>
+<label>Колір</label>
+<input type="color" id="color" value="#29cbd0" onchange="changeColor()">
 
-<div class="panel">
-<h2>3D VIEWER</h2>
+<label>Масштаб</label>
+<input type="range" id="scale" min="0.2" max="3" step="0.1" value="1" oninput="changeScale()">
+
+<label>Висота</label>
+<input type="range" id="height" min="-3" max="3" step="0.1" value="0" oninput="changeHeight()">
+
+<button onclick="deleteObject()">Видалити об'єкт</button>
+<hr>
+<h3>Файли</h3>
+<button onclick="document.getElementById('file').click()">Завантажити GLB</button>
+<input hidden type="file" id="file" accept=".glb,.gltf">
+<button onclick="exportGLB()">Експорт GLB</button>
+<button onclick="resetScene()">Очистити сцену</button>
+<p id="status">Редактор готовий!</p>
+<small>Модель зберігається локально після експорту.</small>
+</section>
+
+<section class="panel">
+<h3>3D Сцена</h3>
 <div id="viewer"></div>
-<p id="status">Очікування моделі...</p>
-<input type="file" id="modelFile" accept=".glb,.gltf">
-<button onclick="loadModel()">Завантажити 3D-модель</button>
-<button onclick="exportInfo()">Інформація про проєкт</button>
-</div>
+<p><small>Ліва кнопка миші — обертання. Коліщатко — масштаб.</small></p>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
 
 <script>
 const viewer=document.getElementById("viewer");
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x080d19);
+scene.background=new THREE.Color(0x101a30);
 
-const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
-camera.position.set(0,1,5);
+const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);
+camera.position.set(5,4,7);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
 viewer.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
 
+scene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
 const light=new THREE.DirectionalLight(0xffffff,2);
-light.position.set(3,5,5);
+light.position.set(5,8,5);
 scene.add(light);
 
-const cube=new THREE.Mesh(
- new THREE.BoxGeometry(1,1,1),
- new THREE.MeshStandardMaterial({color:0x21cbd0})
-);
-scene.add(cube);
+const grid=new THREE.GridHelper(20,20,0x28cbd0,0x334466);
+scene.add(grid);
 
-let currentModel=null;
+let selected=null;
+let counter=0;
 
 function resize(){
- const w=viewer.clientWidth;
- const h=viewer.clientHeight;
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
- renderer.setSize(w,h);
+let w=viewer.clientWidth,h=viewer.clientHeight;
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+renderer.setSize(w,h);
 }
 window.addEventListener("resize",resize);
 resize();
 
 function animate(){
- requestAnimationFrame(animate);
- if(currentModel) currentModel.rotation.y+=0.004;
- else cube.rotation.y+=0.01;
- renderer.render(scene,camera);
+requestAnimationFrame(animate);
+controls.update();
+renderer.render(scene,camera);
 }
 animate();
 
-function createPreview(){
- const description=document.getElementById("description").value;
- if(!description.trim()){
- alert("Спочатку опиши персонажа!");
- return;
- }
- document.getElementById("status").textContent=
- "Опис збережено. Для справжньої AI-генерації потрібне підключення 3D AI-сервісу.";
+function addShape(type){
+let geometry;
+if(type==='box')geometry=new THREE.BoxGeometry(1,1,1);
+if(type==='sphere')geometry=new THREE.SphereGeometry(.6,32,24);
+if(type==='cylinder')geometry=new THREE.CylinderGeometry(.5,.5,1,32);
+if(type==='cone')geometry=new THREE.ConeGeometry(.6,1.2,32);
+
+const material=new THREE.MeshStandardMaterial({
+color:document.getElementById('color').value,
+roughness:.55
+});
+const mesh=new THREE.Mesh(geometry,material);
+mesh.position.x=(counter%3)-1;
+mesh.position.z=Math.floor(counter/3)%3;
+mesh.name=type+'_'+(++counter);
+scene.add(mesh);
+selected=mesh;
+refreshObjects();
+updateControls();
+status('Створено '+mesh.name);
 }
 
-function loadModel(){
- const file=document.getElementById("modelFile").files[0];
- if(!file)return alert("Вибери файл GLB або GLTF");
-
- const url=URL.createObjectURL(file);
- new THREE.GLTFLoader().load(url,function(gltf){
-  if(currentModel)scene.remove(currentModel);
-  currentModel=gltf.scene;
-  scene.add(currentModel);
-  document.getElementById("status").textContent=
-   "3D-модель успішно завантажена!";
-  URL.revokeObjectURL(url);
- },undefined,function(error){
-  console.error(error);
-  document.getElementById("status").textContent=
-   "Помилка завантаження моделі.";
- });
+function refreshObjects(){
+const select=document.getElementById('objects');
+select.innerHTML='<option value="">Вибери об’єкт</option>';
+scene.children.forEach(obj=>{
+if(obj.isMesh){
+const opt=document.createElement('option');
+opt.value=obj.uuid;
+opt.textContent=obj.name||'Модель';
+select.appendChild(opt);
+}
+});
+if(selected)select.value=selected.uuid;
 }
 
-document.getElementById("imageFile").addEventListener("change",function(){
- const file=this.files[0];
- if(!file)return;
- const url=URL.createObjectURL(file);
- document.getElementById("imagePreview").innerHTML=
- '<img src="'+url+'" style="max-width:100%;max-height:200px;border-radius:10px">';
+function selectObject(){
+const id=document.getElementById('objects').value;
+selected=scene.children.find(o=>o.uuid===id)||null;
+updateControls();
+}
+
+function updateControls(){
+if(!selected)return;
+document.getElementById('color').value='#'+selected.material.color.getHexString();
+document.getElementById('scale').value=selected.scale.x;
+document.getElementById('height').value=selected.position.y;
+}
+
+function changeColor(){
+if(selected)selected.material.color.set(document.getElementById('color').value);
+}
+
+function changeScale(){
+if(selected){
+let v=Number(document.getElementById('scale').value);
+selected.scale.setScalar(v);
+}
+}
+
+function changeHeight(){
+if(selected)selected.position.y=Number(document.getElementById('height').value);
+}
+
+function deleteObject(){
+if(!selected)return;
+scene.remove(selected);
+selected=null;
+refreshObjects();
+status('Об’єкт видалено');
+}
+
+function resetScene(){
+scene.children.filter(o=>o.isMesh).forEach(o=>scene.remove(o));
+selected=null;
+refreshObjects();
+status('Сцену очищено');
+}
+
+document.getElementById('file').addEventListener('change',e=>{
+const file=e.target.files[0];
+if(!file)return;
+const url=URL.createObjectURL(file);
+new THREE.GLTFLoader().load(url,gltf=>{
+gltf.scene.name=file.name;
+scene.add(gltf.scene);
+selected=gltf.scene;
+refreshObjects();
+status('Модель завантажена!');
+URL.revokeObjectURL(url);
+},undefined,err=>{
+console.error(err);
+status('Помилка завантаження моделі');
+URL.revokeObjectURL(url);
+});
 });
 
-function exportInfo(){
- const description=document.getElementById("description").value;
- const blob=new Blob([description],{type:"text/plain"});
- const a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
- a.download="VAL-project.txt";
- a.click();
- URL.revokeObjectURL(a.href);
+function exportGLB(){
+if(!scene.children.some(o=>o.isMesh||o.isGroup)){
+status('Сцена порожня');
+return;
+}
+const exporter=new THREE.GLTFExporter();
+exporter.parse(scene,result=>{
+const blob=new Blob([result],{type:'model/gltf-binary'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='VAL-3D-MODEL.glb';
+a.click();
+URL.revokeObjectURL(url);
+status('GLB успішно експортовано!');
+},err=>{
+console.error(err);
+status('Помилка експорту');
+},{binary:true,onlyVisible:true});
 }
 
+function status(message){
+document.getElementById('status').textContent=message;
+}
 </script>
 </body>
 </html>
