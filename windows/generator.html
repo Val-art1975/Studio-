@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI MULTI STUDIO VAL — 3D Generator</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;text-align:center;
+ background:#151e38;border-bottom:1px solid #334568;
+}
+h1{color:#54e4e4;margin:5px}
+main{max-width:1100px;margin:auto;padding:20px}
+.panel{
+ background:#151e38;padding:20px;
+ border-radius:15px;margin-bottom:18px;
+}
+button{
+ background:#19bfc5;color:#061522;
+ border:0;border-radius:9px;
+ padding:12px 18px;font-weight:bold;
+ cursor:pointer;margin:5px;
+}
+button:hover{background:#69f5ed}
+input,textarea{
+ width:100%;padding:13px;margin:8px 0;
+ border-radius:8px;border:1px solid #496080;
+ background:#0b142b;color:white;
+}
+#viewer{
+ height:420px;background:#080d19;
+ border-radius:12px;overflow:hidden;
+}
+#status{color:#69e7e7;margin-top:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AI MULTI STUDIO VAL</h1>
+<p>3D GENERATOR STUDIO</p>
+</header>
+
+<main>
+<div class="panel">
+<h2>Створення 3D-персонажа</h2>
+<textarea id="description" rows="3"
+placeholder="Опиши свого персонажа... Наприклад: блакитний дракончик із золотими зірочками"></textarea>
+
+<button onclick="createPreview()">Створити 3D-перегляд</button>
+</div>
+
+<div class="panel">
+<h2>Завантаження картинки</h2>
+<input type="file" id="imageFile" accept="image/*">
+<div id="imagePreview"></div>
+</div>
+
+<div class="panel">
+<h2>3D VIEWER</h2>
+<div id="viewer"></div>
+<p id="status">Очікування моделі...</p>
+<input type="file" id="modelFile" accept=".glb,.gltf">
+<button onclick="loadModel()">Завантажити 3D-модель</button>
+<button onclick="exportInfo()">Інформація про проєкт</button>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+<script>
+const viewer=document.getElementById("viewer");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080d19);
+
+const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
+camera.position.set(0,1,5);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+viewer.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
+
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(3,5,5);
+scene.add(light);
+
+const cube=new THREE.Mesh(
+ new THREE.BoxGeometry(1,1,1),
+ new THREE.MeshStandardMaterial({color:0x21cbd0})
+);
+scene.add(cube);
+
+let currentModel=null;
+
+function resize(){
+ const w=viewer.clientWidth;
+ const h=viewer.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+}
+window.addEventListener("resize",resize);
+resize();
+
+function animate(){
+ requestAnimationFrame(animate);
+ if(currentModel) currentModel.rotation.y+=0.004;
+ else cube.rotation.y+=0.01;
+ renderer.render(scene,camera);
+}
+animate();
+
+function createPreview(){
+ const description=document.getElementById("description").value;
+ if(!description.trim()){
+ alert("Спочатку опиши персонажа!");
+ return;
+ }
+ document.getElementById("status").textContent=
+ "Опис збережено. Для справжньої AI-генерації потрібне підключення 3D AI-сервісу.";
+}
+
+function loadModel(){
+ const file=document.getElementById("modelFile").files[0];
+ if(!file)return alert("Вибери файл GLB або GLTF");
+
+ const url=URL.createObjectURL(file);
+ new THREE.GLTFLoader().load(url,function(gltf){
+  if(currentModel)scene.remove(currentModel);
+  currentModel=gltf.scene;
+  scene.add(currentModel);
+  document.getElementById("status").textContent=
+   "3D-модель успішно завантажена!";
+  URL.revokeObjectURL(url);
+ },undefined,function(error){
+  console.error(error);
+  document.getElementById("status").textContent=
+   "Помилка завантаження моделі.";
+ });
+}
+
+document.getElementById("imageFile").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ document.getElementById("imagePreview").innerHTML=
+ '<img src="'+url+'" style="max-width:100%;max-height:200px;border-radius:10px">';
+});
+
+function exportInfo(){
+ const description=document.getElementById("description").value;
+ const blob=new Blob([description],{type:"text/plain"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="VAL-project.txt";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+</script>
+</body>
+</html>
