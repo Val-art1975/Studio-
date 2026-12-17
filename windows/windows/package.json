@@ -19,6 +19,7 @@
     "files": [
       "main.js",
       "index.html",
+      "generator.html",
       "models/**/*",
       "package.json"
     ],
