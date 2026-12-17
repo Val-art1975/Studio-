@@ -4,40 +4,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VAL 3D EDITOR PRO</title>
+<title>VAL AI 3D GENERATOR PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial}
-header{padding:15px;background:#172443;text-align:center}
-h1{margin:5px;color:#48e5e2}
-main{display:grid;grid-template-columns:260px 1fr;gap:12px;padding:12px}
-.panel{background:#172443;padding:15px;border-radius:12px}
-#viewer{height:70vh;min-height:400px;background:#080d19;border-radius:12px;overflow:hidden}
-button,select,input{width:100%;padding:11px;margin:5px 0;border:0;border-radius:7px}
+body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px;background:#121e38;text-align:center;border-bottom:1px solid #263b5e}
+h1{margin:5px;color:#48e5e2;letter-spacing:2px}
+header p{color:#9bb4ce;margin:8px}
+main{display:grid;grid-template-columns:320px 1fr;gap:14px;padding:14px}
+.panel{background:#14213d;padding:17px;border-radius:13px;border:1px solid #263b5e}
+h3{color:#48e5e2;margin-top:5px}
+label{display:block;margin-top:12px;color:#b8cce5;font-size:14px}
+button,input,select,textarea{width:100%;padding:11px;margin:5px 0;border:0;border-radius:7px;font:inherit}
 button{background:#20c8ca;color:#071421;font-weight:bold;cursor:pointer}
 button:hover{background:#70eeee}
-input[type=color]{height:45px;background:transparent}
+button.secondary{background:#293b5b;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+textarea{resize:vertical;min-height:95px;background:#091426;color:white;border:1px solid #365071}
+input,select{background:#091426;color:white;border:1px solid #365071}
+input[type=color]{height:45px}
+input[type=range]{padding:5px}
+#viewer{height:65vh;min-height:400px;background:#080d19;border-radius:12px;overflow:hidden}
+#status{color:#62e8e4;line-height:1.5}
 small{color:#9bb4ce}
-#status{color:#62e8e4}
-@media(max-width:700px){main{grid-template-columns:1fr}#viewer{height:55vh}}
+.mode{background:#263b5e;color:white}
+.mode.active{background:#20c8ca;color:#071421}
+#imagePreview{width:100%;max-height:160px;object-fit:contain;display:none;margin-top:8px;border-radius:8px}
+#modeDescription{color:#9bb4ce;font-size:13px;line-height:1.5}
+hr{border:0;border-top:1px solid #365071;margin:18px 0}
+.tag{display:inline-block;padding:5px 9px;background:#263b5e;border-radius:20px;font-size:12px;color:#9ee}
+@media(max-width:800px){
+ main{grid-template-columns:1fr}
+ #viewer{height:55vh}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h1>AI MULTI STUDIO VAL</h1>
-<p>3D EDITOR PRO — OFFLINE WORKSPACE</p>
+<p>VAL AI 3D GENERATOR PRO</p>
+<span class="tag">OFFLINE EDITOR + ONLINE AI READY</span>
 </header>
 
 <main>
 <section class="panel">
-<h3>Створення об'єктів</h3>
+
+<h3>AI 3D GENERATOR</h3>
+
+<label>Режим створення</label>
+<button class="mode active" id="textMode" onclick="setMode('text')">ТЕКСТ → 3D</button>
+<button class="mode" id="imageMode" onclick="setMode('image')">КАРТИНКА → 3D</button>
+<button class="mode" id="bothMode" onclick="setMode('both')">ТЕКСТ + КАРТИНКА → 3D</button>
+
+<p id="modeDescription">Опиши модель, яку хочеш створити.</p>
+
+<label>Опис 3D-моделі</label>
+<textarea id="prompt" placeholder="Наприклад: фантастичний дракон з великими крилами..."></textarea>
+
+<label>Завантажити зображення</label>
+<input type="file" id="imageFile" accept="image/*">
+<img id="imagePreview" alt="Попередній перегляд зображення">
+
+<label>Режим роботи</label>
+<select id="workMode">
+<option value="offline">OFFLINE — локальний редактор</option>
+<option value="online">ONLINE — AI-сервіс</option>
+</select>
+
+<button id="generateButton" onclick="generateAI()">СТВОРИТИ 3D МОДЕЛЬ</button>
+
+<hr>
+
+<h3>3D РЕДАКТОР</h3>
 <button onclick="addShape('box')">＋ Куб</button>
 <button onclick="addShape('sphere')">＋ Сфера</button>
 <button onclick="addShape('cylinder')">＋ Циліндр</button>
 <button onclick="addShape('cone')">＋ Конус</button>
 
-<hr>
-<h3>Вибраний об'єкт</h3>
+<label>Вибраний об'єкт</label>
 <select id="objects" onchange="selectObject()">
 <option value="">Об'єкти</option>
 </select>
@@ -51,21 +96,33 @@ small{color:#9bb4ce}
 <label>Висота</label>
 <input type="range" id="height" min="-3" max="3" step="0.1" value="0" oninput="changeHeight()">
 
-<button onclick="deleteObject()">Видалити об'єкт</button>
+<button class="secondary" onclick="deleteObject()">Видалити об'єкт</button>
+
 <hr>
-<h3>Файли</h3>
-<button onclick="document.getElementById('file').click()">Завантажити GLB</button>
-<input hidden type="file" id="file" accept=".glb,.gltf">
-<button onclick="exportGLB()">Експорт GLB</button>
-<button onclick="resetScene()">Очистити сцену</button>
-<p id="status">Редактор готовий!</p>
-<small>Модель зберігається локально після експорту.</small>
+
+<h3>ФАЙЛИ</h3>
+<button class="secondary" onclick="document.getElementById('modelFile').click()">Завантажити GLB / GLTF</button>
+<input hidden type="file" id="modelFile" accept=".glb,.gltf">
+
+<button onclick="exportGLB()">ЕКСПОРТ GLB</button>
+<button class="secondary" onclick="resetScene()">Очистити сцену</button>
+
+<hr>
+
+<h3>СТАТУС</h3>
+<p id="status">VAL 3D готовий до роботи!</p>
+
+<small>
+Локальне редагування працює без AI-сервісу.
+Для справжньої AI-генерації потрібне підключення онлайн-сервісу.
+</small>
+
 </section>
 
 <section class="panel">
-<h3>3D Сцена</h3>
+<h3>3D WORKSPACE</h3>
 <div id="viewer"></div>
-<p><small>Ліва кнопка миші — обертання. Коліщатко — масштаб.</small></p>
+<p><small>Ліва кнопка миші — обертання. Коліщатко — масштаб. Права кнопка — переміщення.</small></p>
 </section>
 </main>
 
@@ -83,7 +140,7 @@ const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);
 camera.position.set(5,4,7);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 viewer.appendChild(renderer.domElement);
 
@@ -91,6 +148,7 @@ const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
+
 const light=new THREE.DirectionalLight(0xffffff,2);
 light.position.set(5,8,5);
 scene.add(light);
@@ -100,144 +158,242 @@ scene.add(grid);
 
 let selected=null;
 let counter=0;
+let currentMode="text";
+let uploadedImage=null;
+
+function status(message){
+ document.getElementById("status").textContent=message;
+}
 
 function resize(){
-let w=viewer.clientWidth,h=viewer.clientHeight;
-camera.aspect=w/h;
-camera.updateProjectionMatrix();
-renderer.setSize(w,h);
+ const w=viewer.clientWidth;
+ const h=viewer.clientHeight;
+ if(!w||!h)return;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
 }
+
 window.addEventListener("resize",resize);
 resize();
 
 function animate(){
-requestAnimationFrame(animate);
-controls.update();
-renderer.render(scene,camera);
+ requestAnimationFrame(animate);
+ controls.update();
+ renderer.render(scene,camera);
 }
 animate();
 
-function addShape(type){
-let geometry;
-if(type==='box')geometry=new THREE.BoxGeometry(1,1,1);
-if(type==='sphere')geometry=new THREE.SphereGeometry(.6,32,24);
-if(type==='cylinder')geometry=new THREE.CylinderGeometry(.5,.5,1,32);
-if(type==='cone')geometry=new THREE.ConeGeometry(.6,1.2,32);
+function setMode(mode){
+ currentMode=mode;
 
-const material=new THREE.MeshStandardMaterial({
-color:document.getElementById('color').value,
-roughness:.55
+ document.getElementById("textMode").classList.toggle("active",mode==="text");
+ document.getElementById("imageMode").classList.toggle("active",mode==="image");
+ document.getElementById("bothMode").classList.toggle("active",mode==="both");
+
+ const description={
+  text:"Опиши модель, яку хочеш створити. Наприклад: робот, дракон або автомобіль.",
+  image:"Завантаж фотографію, на основі якої потрібно створити 3D-модель.",
+  both:"Завантаж фотографію та опиши, як має виглядати майбутня 3D-модель."
+ };
+
+ document.getElementById("modeDescription").textContent=description[mode];
+ status("Обрано режим: "+mode.toUpperCase());
+}
+
+document.getElementById("imageFile").addEventListener("change",function(e){
+ const file=e.target.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  status("Будь ласка, вибери зображення.");
+  return;
+ }
+
+ uploadedImage=file;
+
+ const preview=document.getElementById("imagePreview");
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+
+ status("Зображення завантажено: "+file.name);
 });
-const mesh=new THREE.Mesh(geometry,material);
-mesh.position.x=(counter%3)-1;
-mesh.position.z=Math.floor(counter/3)%3;
-mesh.name=type+'_'+(++counter);
-scene.add(mesh);
-selected=mesh;
-refreshObjects();
-updateControls();
-status('Створено '+mesh.name);
+
+function generateAI(){
+ const mode=document.getElementById("workMode").value;
+ const prompt=document.getElementById("prompt").value.trim();
+
+ if(currentMode==="text"&&!prompt){
+  status("Спочатку напиши опис моделі.");
+  return;
+ }
+
+ if(currentMode==="image"&&!uploadedImage){
+  status("Спочатку завантаж зображення.");
+  return;
+ }
+
+ if(currentMode==="both"&&(!uploadedImage||!prompt)){
+  status("Для цього режиму потрібні і текст, і зображення.");
+  return;
+ }
+
+ if(mode==="offline"){
+  status("Офлайн-режим: використовуй інструменти 3D-редактора для створення та редагування об'єктів. Локальна AI-модель ще не підключена.");
+  return;
+ }
+
+ status("Онлайн AI-сервіс ще не підключений. Потрібно налаштувати серверне API-підключення. Твої текст і фото готові для наступного етапу.");
+}
+
+function addShape(type){
+ let geometry;
+
+ if(type==="box")geometry=new THREE.BoxGeometry(1,1,1);
+ if(type==="sphere")geometry=new THREE.SphereGeometry(.6,32,24);
+ if(type==="cylinder")geometry=new THREE.CylinderGeometry(.5,.5,1,32);
+ if(type==="cone")geometry=new THREE.ConeGeometry(.6,1.2,32);
+
+ const material=new THREE.MeshStandardMaterial({
+  color:document.getElementById("color").value,
+  roughness:.55
+ });
+
+ const mesh=new THREE.Mesh(geometry,material);
+ mesh.position.x=(counter%3)-1;
+ mesh.position.z=Math.floor(counter/3)%3;
+ mesh.name=type+"_"+(++counter);
+
+ scene.add(mesh);
+ selected=mesh;
+
+ refreshObjects();
+ updateControls();
+ status("Створено об'єкт: "+mesh.name);
 }
 
 function refreshObjects(){
-const select=document.getElementById('objects');
-select.innerHTML='<option value="">Вибери об’єкт</option>';
-scene.children.forEach(obj=>{
-if(obj.isMesh){
-const opt=document.createElement('option');
-opt.value=obj.uuid;
-opt.textContent=obj.name||'Модель';
-select.appendChild(opt);
-}
-});
-if(selected)select.value=selected.uuid;
+ const select=document.getElementById("objects");
+ select.innerHTML='<option value="">Вибери об’єкт</option>';
+
+ scene.children.forEach(obj=>{
+  if(obj.isMesh){
+   const opt=document.createElement("option");
+   opt.value=obj.uuid;
+   opt.textContent=obj.name||"Модель";
+   select.appendChild(opt);
+  }
+ });
+
+ if(selected&&selected.isMesh)select.value=selected.uuid;
 }
 
 function selectObject(){
-const id=document.getElementById('objects').value;
-selected=scene.children.find(o=>o.uuid===id)||null;
-updateControls();
+ const id=document.getElementById("objects").value;
+ selected=scene.children.find(o=>o.uuid===id)||null;
+ updateControls();
 }
 
 function updateControls(){
-if(!selected)return;
-document.getElementById('color').value='#'+selected.material.color.getHexString();
-document.getElementById('scale').value=selected.scale.x;
-document.getElementById('height').value=selected.position.y;
+ if(!selected||!selected.isMesh)return;
+
+ document.getElementById("color").value="#"+selected.material.color.getHexString();
+ document.getElementById("scale").value=selected.scale.x;
+ document.getElementById("height").value=selected.position.y;
 }
 
 function changeColor(){
-if(selected)selected.material.color.set(document.getElementById('color').value);
+ if(selected&&selected.isMesh){
+  selected.material.color.set(document.getElementById("color").value);
+ }
 }
 
 function changeScale(){
-if(selected){
-let v=Number(document.getElementById('scale').value);
-selected.scale.setScalar(v);
-}
+ if(selected&&selected.isMesh){
+  const v=Number(document.getElementById("scale").value);
+  selected.scale.setScalar(v);
+ }
 }
 
 function changeHeight(){
-if(selected)selected.position.y=Number(document.getElementById('height').value);
+ if(selected&&selected.isMesh){
+  selected.position.y=Number(document.getElementById("height").value);
+ }
 }
 
 function deleteObject(){
-if(!selected)return;
-scene.remove(selected);
-selected=null;
-refreshObjects();
-status('Об’єкт видалено');
+ if(!selected)return;
+
+ scene.remove(selected);
+ selected=null;
+ refreshObjects();
+ status("Об'єкт видалено.");
 }
 
 function resetScene(){
-scene.children.filter(o=>o.isMesh).forEach(o=>scene.remove(o));
-selected=null;
-refreshObjects();
-status('Сцену очищено');
+ scene.children.filter(o=>o.isMesh).forEach(o=>scene.remove(o));
+ selected=null;
+ refreshObjects();
+ status("Сцену очищено.");
 }
 
-document.getElementById('file').addEventListener('change',e=>{
-const file=e.target.files[0];
-if(!file)return;
-const url=URL.createObjectURL(file);
-new THREE.GLTFLoader().load(url,gltf=>{
-gltf.scene.name=file.name;
-scene.add(gltf.scene);
-selected=gltf.scene;
-refreshObjects();
-status('Модель завантажена!');
-URL.revokeObjectURL(url);
-},undefined,err=>{
-console.error(err);
-status('Помилка завантаження моделі');
-URL.revokeObjectURL(url);
-});
+document.getElementById("modelFile").addEventListener("change",function(e){
+ const file=e.target.files[0];
+ if(!file)return;
+
+ const url=URL.createObjectURL(file);
+
+ new THREE.GLTFLoader().load(url,gltf=>{
+  gltf.scene.name=file.name;
+  scene.add(gltf.scene);
+  selected=gltf.scene;
+
+  refreshObjects();
+  status("3D-модель завантажена!");
+
+  URL.revokeObjectURL(url);
+ },undefined,error=>{
+  console.error(error);
+  status("Помилка завантаження моделі.");
+  URL.revokeObjectURL(url);
+ });
+
+ e.target.value="";
 });
 
 function exportGLB(){
-if(!scene.children.some(o=>o.isMesh||o.isGroup)){
-status('Сцена порожня');
-return;
-}
-const exporter=new THREE.GLTFExporter();
-exporter.parse(scene,result=>{
-const blob=new Blob([result],{type:'model/gltf-binary'});
-const url=URL.createObjectURL(blob);
-const a=document.createElement('a');
-a.href=url;
-a.download='VAL-3D-MODEL.glb';
-a.click();
-URL.revokeObjectURL(url);
-status('GLB успішно експортовано!');
-},err=>{
-console.error(err);
-status('Помилка експорту');
-},{binary:true,onlyVisible:true});
+ const objects=scene.children.filter(o=>o.isMesh||o.isGroup);
+
+ if(!objects.length){
+  status("Сцена порожня. Спочатку створи або завантаж модель.");
+  return;
+ }
+
+ const exportScene=new THREE.Scene();
+
+ objects.forEach(obj=>{
+  exportScene.add(obj.clone(true));
+ });
+
+ const exporter=new THREE.GLTFExporter();
+
+ exporter.parse(exportScene,result=>{
+  const blob=new Blob([result],{type:"model/gltf-binary"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+
+  a.href=url;
+  a.download="VAL-3D-MODEL.glb";
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status("GLB успішно експортовано!");
+ },error=>{
+  console.error(error);
+  status("Помилка експорту GLB.");
+ },{binary:true});
 }
 
-function status(message){
-document.getElementById('status').textContent=message;
-}
 </script>
 </body>
 </html>
