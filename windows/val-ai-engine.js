@@ -1,48 +1,51 @@
 
-/**
- * VAL 3D AI — Core Engine
- * AI MULTI STUDIO VAL
- */
+(function (root) {
+    "use strict";
 
-const VAL3D = {
-    version: "0.1.0",
+    const VAL3D = {
+        name: "VAL 3D AI",
+        version: "0.2.0",
 
-    status: "ready",
+        initialize() {
+            const connected = !!(
+                root.valAI &&
+                typeof root.valAI.generateFromImage === "function"
+            );
 
-    capabilities: [
-        "image-to-3d",
-        "text-to-3d",
-        "model-editing",
-        "texture-processing",
-        "glb-export"
-    ],
+            return {
+                success: true,
+                engine: this.name,
+                version: this.version,
+                connected: connected
+            };
+        },
 
-    async initialize() {
-        console.log("VAL 3D AI initialized");
-        return {
-            success: true,
-            engine: "VAL 3D AI",
-            version: this.version
-        };
-    },
+        async generateFromImage(filePath, description) {
+            if (!root.valAI) {
+                return {
+                    success: false,
+                    message: "Локальний AI-двигун ще не підключений."
+                };
+            }
 
-    async generateFromImage(imagePath) {
-        return {
-            success: false,
-            message: "3D AI backend is not connected yet.",
-            input: imagePath
-        };
-    },
+            return root.valAI.generateFromImage({
+                filePath,
+                description: description || ""
+            });
+        },
 
-    async generateFromText(description) {
-        return {
-            success: false,
-            message: "Text-to-3D backend is not connected yet.",
-            input: description
-        };
+        async generateFromText(description) {
+            return {
+                success: false,
+                message: "Текстовий 3D-генератор ще розробляється.",
+                input: description
+            };
+        }
+    };
+
+    root.VAL3D = VAL3D;
+
+    if (typeof module !== "undefined") {
+        module.exports = VAL3D;
     }
-};
-
-if (typeof module !== "undefined") {
-    module.exports = VAL3D;
-}
+})(typeof window !== "undefined" ? window : globalThis);
