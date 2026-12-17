@@ -23,6 +23,7 @@
   "generator.html",
   "val-engine.js",
   "val-ai-engine.js",
+  "val-character-engine.js",
   "models/**/*",
   "assets/**/*",
   "package.json"
