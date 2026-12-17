@@ -81,7 +81,9 @@ hr{border:0;border-top:1px solid #365071;margin:18px 0}
 <button onclick="addShape('sphere')">＋ Сфера</button>
 <button onclick="addShape('cylinder')">＋ Циліндр</button>
 <button onclick="addShape('cone')">＋ Конус</button>
-
+<button onclick="window.VAL_CHARACTER_ENGINE.createPhil()">
+🐉 СТВОРИТИ ФІЛА
+</button>
 <label>Вибраний об'єкт</label>
 <select id="objects" onchange="selectObject()">
 <option value="">Об'єкти</option>
@@ -405,5 +407,5 @@ window.addEventListener("load", function () {
     document.body.appendChild(script);
 });
 </script>
-<script src="val-ai-engine.js"></script></body>
+<script src="val-ai-engine.js"></script><script src="val-character-engine.js"></script></body>
 </html>
