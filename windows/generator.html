@@ -133,10 +133,10 @@ hr{border:0;border-top:1px solid #365071;margin:18px 0}
 
 <script>
 const viewer=document.getElementById("viewer");
-const scene=new THREE.Scene();
+const scene=new THREE.Scene();window.scene = scene;
 scene.background=new THREE.Color(0x101a30);
 
-const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);
+const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);window.camera = camera;
 camera.position.set(5,4,7);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -395,6 +395,15 @@ function exportGLB(){
 }
 
 </script>
- <script src="./val-engine.js"></script>
+<script>
+window.addEventListener("load", function () {
+    if (typeof window.VAL_ENGINE_LOADED !== "undefined") return;
+    const script = document.createElement("script");
+    script.src = "./val-engine.js";
+    script.onload = () => console.log("VAL ENGINE LOADED");
+    script.onerror = () => alert("Помилка завантаження VAL ENGINE");
+    document.body.appendChild(script);
+});
+</script>
 </body>
 </html>
